@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QVariantMap>
+#include <QPoint>
 
 class Step;
 
@@ -48,7 +49,7 @@ public:
     void PlayerRemoteMove(int fromRow, int fromCol, int toRow, int toCol);
 
 signals:
-    void pieceChanged();            // 棋子状态变化
+    void piecesChanged();            // 棋子状态变化
     void possibleMovesChanged();    // 棋子可移动点位高亮变化
     void lastMoveChanged();         // 棋子最后一步移动轨迹发生变化
     void turnStateChanged();        // 回合状态发生改变
