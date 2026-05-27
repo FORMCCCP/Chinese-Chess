@@ -21,6 +21,9 @@ class ChessGame : public QObject
     Q_PROPERTY(QString checkText READ checkText NOTIFY checkMessageChanged)                     // 将军提示
     Q_PROPERTY(bool aiThinking READ aiThinking NOTIFY aiThinkingChanged)                        // 当前Ai思考
 
+    Q_PROPERTY(bool gameOver READ gameOver NOTIFY gameOverChanged)
+    Q_PROPERTY(QString gameOverText READ gameOverText NOTIFY gameOverChanged)
+
 public:
     explicit ChessGame(QObject *parent = nullptr);
 
@@ -36,6 +39,8 @@ public:
     bool side() const;
     int turnCount() const;
     bool localTurn() const;
+    bool gameOver() const;
+    QString gameOverText() const;
 
     Q_INVOKABLE void clickCell(int row, int col);   // 点击处理
     Q_INVOKABLE void surrender();                   // 认输
@@ -47,6 +52,7 @@ public:
 
     void AiEngineMove(int fromRow, int fromCol, int toRow, int toCol);
     void PlayerRemoteMove(int fromRow, int fromCol, int toRow, int toCol);
+    void opponentSurrender(); // 对方认输事件
 
 signals:
     void piecesChanged();            // 棋子状态变化
@@ -80,11 +86,8 @@ private:
     void resetState();  // 重置游戏状态
     void loadPieces(bool rotateForRed); // 加载棋子
     void rotatePiece(Piece& piece);     // 翻转棋子坐标
-    QString imageSource(Piece& piece) const;    // 图片资源
+    QString imageSource(const Piece& piece) const;    // 图片资源
 
-
-    // 保存移动
-    void saveStep(int fromRow, int fromCol, int toRow, int toCol, int moveId, int killId);
 
 
     // 移动判断相关
@@ -118,6 +121,14 @@ private:
     void updataGameOverState();             // 更新游戏结束状态
     QString generateFEN() const;
 
+
+
+    // 保存移动
+    void saveStep(int fromRow, int fromCol, int toRow, int toCol, int moveId, int killId);
+    // 悔棋
+    void undoStep();
+
+
     QVector<Piece> pieces_;         // 棋子
     QVector<QPoint> possibleMoves_; // 可能的点位
     QVector<Step*> steps_;          // 存储移动
@@ -125,12 +136,14 @@ private:
 
     int selectedId_ = -1;       // 选中棋子ID
     bool turn_ = true;          // 当前回合
+    bool side_;                 // 玩家阵营
     int turnCount_ = 1;         // 当前回合数
     Mode mode_ = NoMode;        // 当前游戏模式
     bool redCheck_ = false;     // 红方将军情况
     bool blackCheck_ = false;   // 黑方将军情况
     QString checkMessage_;      // 将军消息
     bool gameOver_ = false;     // 游戏结束标志
+    QString gameOverText_;
     bool aiThinking_ = false;   // AI思考标志
 
 };
